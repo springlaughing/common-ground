@@ -81,6 +81,7 @@
 
 .legend {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   font-size: 14px;
@@ -91,6 +92,7 @@
 /* You = gold (brand identity colour), them = neutral black. */
 .legendYou {
   color: var(--color-accent-text);
+  white-space: nowrap;
 }
 
 .legendDash {
@@ -161,19 +163,45 @@
 
 /* ── Dot strength rows ───────────────────── */
 
-/* One grid for both rows: the label column fits the longer label (capped), so the dots of
-   "You" and the other person always line up and never overlap a long name. */
-.dotStrengths {
+/* One grid for both people: the label column fits the longer label (capped), so the dots of
+   "You" and the other person always line up and never overlap a long name. A person's text
+   spans both columns directly under their row. */
+.personRows {
   display: grid;
-  grid-template-columns: fit-content(16rem) auto;
+  grid-template-columns: fit-content(12rem) auto;
   justify-content: start;
   align-items: center;
   column-gap: 14px;
   row-gap: 6px;
 }
 
-.dotRow {
+.personRow {
   display: contents;
+}
+
+/* A text about one person (or both) sits under its row, lined in that row's colour: the
+   position and colour say whom it is about. */
+.personText {
+  grid-column: 1 / -1;
+  margin-bottom: 12px;
+  padding-left: 12px;
+  border-left: 2px solid;
+}
+
+.personTextYou {
+  border-left-color: var(--color-accent-text);
+}
+
+.personTextThem {
+  border-left-color: var(--color-text-primary);
+}
+
+.personTextBoth {
+  border-left-color: var(--color-text-secondary);
+}
+
+.personRow:last-child .personText {
+  margin-bottom: 0;
 }
 
 .dotLabel {
@@ -193,6 +221,11 @@
 
 .dotLabelThem {
   color: var(--color-text-primary);
+}
+
+.dotLabelBoth {
+  color: var(--color-text-secondary);
+  margin-top: 6px;
 }
 
 .dots {
@@ -231,50 +264,12 @@
 
 /* ── Insight text ────────────────────────── */
 
-.insightRows {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-top: 2px;
-}
-
-.insightRow {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.insightLabel {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.insightLabelYou {
-  color: var(--color-accent-text);
-}
-
-.insightLabelThem {
-  color: var(--color-text-primary);
-}
-
 .insightText {
   font-size: 15px;
   line-height: 1.55;
   color: var(--color-text-body);
   max-width: 600px;
   margin: 0;
-}
-
-.insightQuote {
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--color-text-body);
-  max-width: 600px;
-  margin: 0;
-  padding-left: 14px;
-  border-left: 2px solid var(--color-border);
 }
 
 .insightTextAbsent {
@@ -338,7 +333,7 @@
 }
 
 @media (max-width: 640px) {
-  .dotStrengths { grid-template-columns: fit-content(11rem) auto; }
+  .personRows { grid-template-columns: fit-content(10rem) auto; }
   .header  { padding: 16px 20px; }
   .content { padding: 16px 20px 120px; }
 }

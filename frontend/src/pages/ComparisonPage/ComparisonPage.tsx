@@ -11,15 +11,23 @@ interface Props {
   languageSwitcher?: ReactNode
 }
 
-function DotStrength({ label, strength, variant }: Readonly<{ label: string; strength: number | null; variant: 'you' | 'them' }>) {
+interface PersonRowProps {
+  label: string
+  strength: number | null
+  variant: 'you' | 'them'
+  /** The person's own text, shown directly under their dots (one-sided dimensions only). */
+  children?: ReactNode
+}
+
+/** One person's row: label + strength dots, optionally followed by their text across the full
+ *  width. Rows sit in one shared grid (.personRows), so both labels share a column and the dots
+ *  line up. Long labels truncate; the full text stays in the tooltip and the accessible name. */
+function PersonRow({ label, strength, variant, children }: Readonly<PersonRowProps>) {
   const m = useMessages()
   const labelClass = variant === 'you' ? styles.dotLabelYou : styles.dotLabelThem
   const filledClass = variant === 'you' ? styles.dotFilledYou : styles.dotFilledThem
-  // Each row contributes two cells to the shared label/dots grid in .dotStrengths, so both labels
-  // share one column width and the dots line up. Long labels truncate; the full text stays in the
-  // tooltip and the accessible name.
   return (
-    <div className={styles.dotRow}>
+    <div className={styles.personRow}>
       <span className={`${styles.dotLabel} ${labelClass}`} title={label} aria-hidden="true">{label}</span>
       <div className={styles.dots} role="img" aria-label={m.comparison.strengthAria(label, strength)}>
         {strength === null
@@ -29,6 +37,11 @@ function DotStrength({ label, strength, variant }: Readonly<{ label: string; str
             ))
         }
       </div>
+      {children && (
+        <div className={`${styles.personText} ${variant === 'you' ? styles.personTextYou : styles.personTextThem}`}>
+          {children}
+        </div>
+      )}
     </div>
   )
 }
@@ -36,39 +49,37 @@ function DotStrength({ label, strength, variant }: Readonly<{ label: string; str
 function InsightCard({ insight, otherLabel }: Readonly<{ insight: ComparisonInsightDto; otherLabel: string }>) {
   const m = useMessages()
   const bothScored = insight.yourStrength !== null && insight.theirStrength !== null
-  // When both scored the same dimension, the texts describe the same concept in different pronouns:
-  // show one and let the dot positions convey the intensity difference. Two labeled rows are only
-  // meaningful when one person scored and the other didn't.
+  // Where a text sits says whom it is about. One-sided dimension: each person's text sits under
+  // their own row, lined in their colour. Both scored: the texts describe the same concept, so one
+  // shared text sits in its own "Both of you" row and the dots convey the difference in strength.
   const sharedText = insight.yourText ?? insight.theirText
 
   return (
     <article className={styles.insight}>
       <h3 className={styles.insightTitle}>{insight.title}</h3>
-      <div className={styles.dotStrengths}>
-        <DotStrength label={m.comparison.you} strength={insight.yourStrength} variant="you" />
-        <DotStrength label={otherLabel} strength={insight.theirStrength} variant="them" />
+      <div className={styles.personRows}>
+        <PersonRow label={m.comparison.you} strength={insight.yourStrength} variant="you">
+          {!bothScored && (insight.yourText
+            ? <p className={styles.insightText}>{insight.yourText}</p>
+            : <p className={styles.insightTextAbsent}>{m.comparison.absentYou}</p>
+          )}
+        </PersonRow>
+        <PersonRow label={otherLabel} strength={insight.theirStrength} variant="them">
+          {!bothScored && (insight.theirText
+            ? <p className={styles.insightText}>{insight.theirText}</p>
+            : <p className={styles.insightTextAbsent}>{m.comparison.absentThem(otherLabel)}</p>
+          )}
+        </PersonRow>
+        {bothScored && sharedText && (
+          <div className={styles.personRow}>
+            <span className={`${styles.dotLabel} ${styles.dotLabelBoth}`}>{m.comparison.both}</span>
+            <span aria-hidden="true" />
+            <div className={`${styles.personText} ${styles.personTextBoth}`}>
+              <p className={styles.insightText}>{sharedText}</p>
+            </div>
+          </div>
+        )}
       </div>
-      {bothScored ? (
-        sharedText && <p className={styles.insightText}>{sharedText}</p>
-      ) : (
-        <div className={styles.insightRows}>
-          <div className={styles.insightRow}>
-            <span className={`${styles.insightLabel} ${styles.insightLabelYou}`}>● {m.comparison.you}</span>
-            {insight.yourText
-              ? <p className={styles.insightText}>{insight.yourText}</p>
-              : <p className={styles.insightTextAbsent}>{m.comparison.absentYou}</p>
-            }
-          </div>
-          <div className={styles.insightRow}>
-            <span className={`${styles.insightLabel} ${styles.insightLabelThem}`}>● {m.comparison.theirResults(otherLabel)}</span>
-            {/* The snippet is written to its owner ("You …"); quoting it keeps ownership clear. */}
-            {insight.theirText
-              ? <blockquote className={styles.insightQuote}>{m.comparison.quote(insight.theirText)}</blockquote>
-              : <p className={styles.insightTextAbsent}>{m.comparison.absentThem(otherLabel)}</p>
-            }
-          </div>
-        </div>
-      )}
     </article>
   )
 }

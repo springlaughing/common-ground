@@ -133,11 +133,8 @@ export interface Messages {
     absentYou: string
     /** Shown for a one-sided dimension where the other person scored below threshold. */
     absentThem: (otherLabel: string) => string
-    /** Heads the other person's insight text. The snippet is written to its owner ("You …"), so
-     *  it is framed as a quote from their results to keep ownership clear. */
-    theirResults: (otherLabel: string) => string
-    /** Wraps the other person's snippet in the locale's quotation marks. */
-    quote: (text: string) => string
+    /** Heads the one shared text when both people scored a dimension (it applies to both). */
+    both: string
     /** Accessible name for a row of strength dots; null strength = below the display threshold. */
     strengthAria: (label: string, strength: number | null) => string
   }
