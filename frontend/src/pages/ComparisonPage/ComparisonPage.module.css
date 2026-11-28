@@ -81,6 +81,7 @@
 
 .legend {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   font-size: 14px;
@@ -91,6 +92,7 @@
 /* You = gold (brand identity colour), them = neutral black. */
 .legendYou {
   color: var(--color-accent-text);
+  white-space: nowrap;
 }
 
 .legendDash {
@@ -161,19 +163,29 @@
 
 /* ── Dot strength rows ───────────────────── */
 
-/* One grid for both rows: the label column fits the longer label (capped), so the dots of
-   "You" and the other person always line up and never overlap a long name. */
-.dotStrengths {
+/* One grid for both people: the label column fits the longer label (capped), so the dots of
+   "You" and the other person always line up and never overlap a long name. A person's text
+   spans both columns directly under their row. */
+.personRows {
   display: grid;
-  grid-template-columns: fit-content(16rem) auto;
+  grid-template-columns: fit-content(12rem) auto;
   justify-content: start;
   align-items: center;
   column-gap: 14px;
   row-gap: 6px;
 }
 
-.dotRow {
+.personRow {
   display: contents;
+}
+
+.personText {
+  grid-column: 1 / -1;
+  margin-bottom: 12px;
+}
+
+.personRow:last-child .personText {
+  margin-bottom: 0;
 }
 
 .dotLabel {
@@ -230,34 +242,6 @@
 }
 
 /* ── Insight text ────────────────────────── */
-
-.insightRows {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-top: 2px;
-}
-
-.insightRow {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.insightLabel {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.insightLabelYou {
-  color: var(--color-accent-text);
-}
-
-.insightLabelThem {
-  color: var(--color-text-primary);
-}
 
 .insightText {
   font-size: 15px;
@@ -338,7 +322,7 @@
 }
 
 @media (max-width: 640px) {
-  .dotStrengths { grid-template-columns: fit-content(11rem) auto; }
+  .personRows { grid-template-columns: fit-content(10rem) auto; }
   .header  { padding: 16px 20px; }
   .content { padding: 16px 20px 120px; }
 }

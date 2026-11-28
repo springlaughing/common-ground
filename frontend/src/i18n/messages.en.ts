@@ -124,7 +124,6 @@ export const en: Messages = {
     summary: (aligned, total) => `You align on ${aligned} of ${total} shown dimensions.`,
     absentYou: 'This didn’t show strongly in your answers.',
     absentThem: otherLabel => `This didn’t show strongly in ${otherLabel}’s answers.`,
-    theirResults: otherLabel => `From ${otherLabel}’s results`,
     quote: text => `“${text}”`,
     strengthAria: (label, strength) =>
       strength === null ? `${label}: didn’t show strongly` : `${label}: ${strength} of 5`,
