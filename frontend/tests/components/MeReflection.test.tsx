@@ -221,4 +221,36 @@ describe('MeReflection (/me route)', () => {
     await user.click(screen.getByRole('button', { name: /← back/i }))
     expect(await screen.findByText('How you plan')).toBeInTheDocument()
   })
+
+  it('opens the comparison named in ?comparison= directly and scrubs it from the URL', async () => {
+    // The invitee's "View my comparison" lands on /me?comparison=ID#TOKEN.
+    window.history.replaceState(null, '', '/me?comparison=cmp-1#tok')
+    const report = {
+      otherLabel: 'Alex',
+      groups: [{
+        id: 'g1', title: 'Group',
+        insights: [{
+          dimensionId: 'd1', title: 'A difference',
+          yourStrength: 5, theirStrength: 1, yourText: 'you', theirText: 'them',
+          classification: 'difference',
+        }],
+      }],
+    }
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.includes('/api/session/start')) return jsonResponse(200, {})
+      if (url.includes('/api/me/reflection')) return jsonResponse(200, REFLECTION)
+      if (url.includes('/api/me/comparisons/cmp-1')) return jsonResponse(200, report)
+      if (url.includes('/api/me/comparisons')) return jsonResponse(200, { comparisons: [] })
+      return jsonResponse(404, { error: 'not_found' })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(<MeReflection />)
+
+    expect(await screen.findByText('Where you differ')).toBeInTheDocument()
+    expect(screen.getByText('A difference')).toBeInTheDocument()
+    expect(window.location.search).toBe('')
+    expect(window.location.hash).toBe('')
+  })
 })

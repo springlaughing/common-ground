@@ -12,12 +12,16 @@ interface Props {
 }
 
 function DotStrength({ label, strength, variant }: Readonly<{ label: string; strength: number | null; variant: 'you' | 'them' }>) {
+  const m = useMessages()
   const labelClass = variant === 'you' ? styles.dotLabelYou : styles.dotLabelThem
   const filledClass = variant === 'you' ? styles.dotFilledYou : styles.dotFilledThem
+  // Each row contributes two cells to the shared label/dots grid in .dotStrengths, so both labels
+  // share one column width and the dots line up. Long labels truncate; the full text stays in the
+  // tooltip and the accessible name.
   return (
     <div className={styles.dotRow}>
-      <span className={`${styles.dotLabel} ${labelClass}`}>{label}</span>
-      <div className={styles.dots}>
+      <span className={`${styles.dotLabel} ${labelClass}`} title={label} aria-hidden="true">{label}</span>
+      <div className={styles.dots} role="img" aria-label={m.comparison.strengthAria(label, strength)}>
         {strength === null
           ? <span className={styles.dotAbsent}>—</span>
           : [1, 2, 3, 4, 5].map(i => (
@@ -56,9 +60,10 @@ function InsightCard({ insight, otherLabel }: Readonly<{ insight: ComparisonInsi
             }
           </div>
           <div className={styles.insightRow}>
-            <span className={`${styles.insightLabel} ${styles.insightLabelThem}`}>● {otherLabel}</span>
+            <span className={`${styles.insightLabel} ${styles.insightLabelThem}`}>● {m.comparison.theirResults(otherLabel)}</span>
+            {/* The snippet is written to its owner ("You …"); quoting it keeps ownership clear. */}
             {insight.theirText
-              ? <p className={styles.insightText}>{insight.theirText}</p>
+              ? <blockquote className={styles.insightQuote}>{m.comparison.quote(insight.theirText)}</blockquote>
               : <p className={styles.insightTextAbsent}>{m.comparison.absentThem(otherLabel)}</p>
             }
           </div>

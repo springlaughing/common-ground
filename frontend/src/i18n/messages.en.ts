@@ -109,6 +109,7 @@ export const en: Messages = {
     joinedIntro:
       'Save your own private link and access code below — they’re how you return to your ' +
       'results and your comparison.',
+    viewComparison: 'View my comparison',
     declinedTitle: 'No problem',
     declinedBody: 'You’ve declined this invite. Nothing was created and nothing was shared.',
     joinError: 'Something went wrong joining the comparison. Please try again.',
@@ -123,6 +124,10 @@ export const en: Messages = {
     summary: (aligned, total) => `You align on ${aligned} of ${total} shown dimensions.`,
     absentYou: 'This didn’t show strongly in your answers.',
     absentThem: otherLabel => `This didn’t show strongly in ${otherLabel}’s answers.`,
+    theirResults: otherLabel => `From ${otherLabel}’s results`,
+    quote: text => `“${text}”`,
+    strengthAria: (label, strength) =>
+      strength === null ? `${label}: didn’t show strongly` : `${label}: ${strength} of 5`,
   },
   comparisonList: {
     heading: 'Your comparisons',

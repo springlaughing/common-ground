@@ -56,4 +56,30 @@ describe('ComparisonPage', () => {
     expect(screen.getByText('Wo ihr ähnlich tickt')).toBeInTheDocument()
     expect(screen.getByText('Ihr seid bei 1 von 2 gezeigten Dimensionen ähnlich.')).toBeInTheDocument()
   })
+
+  it('frames the other person’s one-sided text as a quote from their results', () => {
+    const oneSided: ComparisonDto = {
+      otherLabel: 'Sam',
+      groups: [{
+        id: 'g1', title: 'Group',
+        insights: [{
+          dimensionId: 'd3', title: 'Only theirs',
+          yourStrength: null, theirStrength: 4, yourText: null, theirText: 'You like rhythm.',
+          classification: 'difference',
+        }],
+      }],
+    }
+    renderWithLocale(<ComparisonPage comparison={oneSided} />)
+
+    // The snippet is written to its owner ("You …"), so it is attributed and quoted.
+    expect(screen.getByText('● From Sam’s results')).toBeInTheDocument()
+    expect(screen.getByText('“You like rhythm.”')).toBeInTheDocument()
+  })
+
+  it('gives each strength row an accessible name with the person and level', () => {
+    renderWithLocale(<ComparisonPage comparison={REPORT} />)
+
+    expect(screen.getByRole('img', { name: 'You: 5 of 5' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Sam: 1 of 5' })).toBeInTheDocument()
+  })
 })

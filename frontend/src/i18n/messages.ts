@@ -107,6 +107,8 @@ export interface Messages {
     /** Shown with the invitee's own credentials once they've joined. */
     joinedTitle: string
     joinedIntro: string
+    /** Opens the invitee's own /me hub straight onto the new comparison report. */
+    viewComparison: string
     /** Shown after the invitee declines — nothing was created or shared. */
     declinedTitle: string
     declinedBody: string
@@ -131,6 +133,13 @@ export interface Messages {
     absentYou: string
     /** Shown for a one-sided dimension where the other person scored below threshold. */
     absentThem: (otherLabel: string) => string
+    /** Heads the other person's insight text. The snippet is written to its owner ("You …"), so
+     *  it is framed as a quote from their results to keep ownership clear. */
+    theirResults: (otherLabel: string) => string
+    /** Wraps the other person's snippet in the locale's quotation marks. */
+    quote: (text: string) => string
+    /** Accessible name for a row of strength dots; null strength = below the display threshold. */
+    strengthAria: (label: string, strength: number | null) => string
   }
   /** The /me hub's list of the viewer's comparisons (US4). */
   comparisonList: {

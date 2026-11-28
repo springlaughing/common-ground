@@ -161,16 +161,19 @@
 
 /* ── Dot strength rows ───────────────────── */
 
+/* One grid for both rows: the label column fits the longer label (capped), so the dots of
+   "You" and the other person always line up and never overlap a long name. */
 .dotStrengths {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  display: grid;
+  grid-template-columns: fit-content(16rem) auto;
+  justify-content: start;
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 6px;
 }
 
 .dotRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  display: contents;
 }
 
 .dotLabel {
@@ -178,8 +181,10 @@
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  width: 52px;
-  flex-shrink: 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dotLabelYou {
@@ -262,6 +267,16 @@
   margin: 0;
 }
 
+.insightQuote {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--color-text-body);
+  max-width: 600px;
+  margin: 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--color-border);
+}
+
 .insightTextAbsent {
   font-size: 14px;
   line-height: 1.5;
@@ -323,6 +338,7 @@
 }
 
 @media (max-width: 640px) {
+  .dotStrengths { grid-template-columns: fit-content(11rem) auto; }
   .header  { padding: 16px 20px; }
   .content { padding: 16px 20px 120px; }
 }
