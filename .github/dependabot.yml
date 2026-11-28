@@ -1,4 +1,8 @@
 version: 2
+
+# Minor and patch updates are grouped into one PR per ecosystem (low risk, quick
+# to review). Major updates are left ungrouped, so each arrives as its own PR and
+# one breaking upgrade can't block the rest of the group.
 updates:
   - package-ecosystem: nuget
     directory: /backend
@@ -6,8 +10,21 @@ updates:
       interval: weekly
     groups:
       dotnet:
-        patterns:
-          - "*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Framework-versioned packages track the target framework (ADR-0006:
+      # .NET 10). Their next major (11.x) needs a new target framework, which is
+      # a deliberate upgrade, not a Dependabot bump.
+      - dependency-name: "Microsoft.AspNetCore.*"
+        versions: [">=11"]
+      - dependency-name: "Microsoft.EntityFrameworkCore*"
+        versions: [">=11"]
+      - dependency-name: "Microsoft.Extensions.*"
+        versions: [">=11"]
+      - dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL"
+        versions: [">=11"]
 
   - package-ecosystem: npm
     directory: /frontend
@@ -15,8 +32,18 @@ updates:
       interval: weekly
     groups:
       frontend:
-        patterns:
-          - "*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # TypeScript 7 isn't supported yet by @typescript-eslint (peer range), so
+      # `npm ci` fails with ERESOLVE. Remove once typescript-eslint supports 7.
+      - dependency-name: "typescript"
+        versions: [">=7"]
+      # Keep Node type definitions on the runtime major: CI and the Docker image
+      # run Node 22, so newer @types/node would describe APIs we don't have.
+      - dependency-name: "@types/node"
+        versions: [">=23"]
 
   - package-ecosystem: github-actions
     directory: /
@@ -24,5 +51,6 @@ updates:
       interval: weekly
     groups:
       actions:
-        patterns:
-          - "*"
+        update-types:
+          - minor
+          - patch
