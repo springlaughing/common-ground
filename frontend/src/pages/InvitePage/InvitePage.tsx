@@ -24,6 +24,14 @@ export function InvitePage() {
   )
 }
 
+/** The invitee's own `/me#TOKEN` link plus `?comparison=ID`, so the hub opens straight onto the
+ *  report they just joined. The /me page scrubs both from history once the session exists. */
+function comparisonUrl({ privateResultLink, comparisonId }: Pick<JoinInviteResult, 'privateResultLink' | 'comparisonId'>): string {
+  const url = new URL(privateResultLink, globalThis.location.origin)
+  url.searchParams.set('comparison', comparisonId)
+  return url.pathname + url.search + url.hash
+}
+
 function InvitePageView() {
   const m = useMessages()
   const [stage, setStage] = useState<Stage>('validating')
@@ -110,6 +118,9 @@ function InvitePageView() {
           privateResultLink={credentials.privateResultLink}
           accessCode={credentials.accessCode}
         />
+        <a className={styles.cta} href={comparisonUrl(credentials)}>
+          {m.invite.viewComparison}
+        </a>
       </div>
     )
   }

@@ -113,6 +113,7 @@ export const de: Messages = {
     joinedIntro:
       'Sichere dir unten deinen eigenen privaten Link und Zugangscode – damit kehrst du zu ' +
       'deinem Ergebnis und eurem Vergleich zurück.',
+    viewComparison: 'Meinen Vergleich ansehen',
     declinedTitle: 'Kein Problem',
     declinedBody: 'Du hast diese Einladung abgelehnt. Es wurde nichts erstellt und nichts geteilt.',
     joinError: 'Beim Beitreten zum Vergleich ist etwas schiefgelaufen. Bitte versuche es erneut.',
@@ -127,6 +128,10 @@ export const de: Messages = {
     summary: (aligned, total) => `Ihr seid bei ${aligned} von ${total} gezeigten Dimensionen ähnlich.`,
     absentYou: 'Das kam in deinen Antworten nicht stark zum Vorschein.',
     absentThem: otherLabel => `Das kam in den Antworten von ${otherLabel} nicht stark zum Vorschein.`,
+    theirResults: otherLabel => `Aus dem Ergebnis von ${otherLabel}`,
+    quote: text => `„${text}“`,
+    strengthAria: (label, strength) =>
+      strength === null ? `${label}: nicht stark ausgeprägt` : `${label}: ${strength} von 5`,
   },
   comparisonList: {
     heading: 'Eure Vergleiche',

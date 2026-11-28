@@ -107,6 +107,9 @@ describe('InvitePage (/invite route)', () => {
     // Joined → own credentials shown; join called with consent + label + token.
     expect(await screen.findByText('You’re in')).toBeInTheDocument()
     expect(screen.getByText(/\/me#INVITEE/)).toBeInTheDocument()
+    // A direct next step: open their own /me hub straight onto the new comparison.
+    expect(screen.getByRole('link', { name: 'View my comparison' }))
+      .toHaveAttribute('href', '/me?comparison=c1#INVITEE')
     expect(mockedJoin).toHaveBeenCalledWith(expect.objectContaining({
       token: 'invite-token',
       consent: true,

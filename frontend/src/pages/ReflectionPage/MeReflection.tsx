@@ -50,11 +50,13 @@ function MeReflectionView() {
     async function startIfNeeded() {
       try {
         const token = window.location.hash.replace(/^#/, '')
-        if (token) {
-          await startSession(token)
-          window.history.replaceState(null, '', window.location.pathname)
-        }
-        if (!cancelled) setSessionReady(true)
+        // `?comparison=ID` (from the invitee's "View my comparison") opens that report directly.
+        const openComparison = new URLSearchParams(window.location.search).get('comparison')
+        if (token) await startSession(token)
+        if (token || openComparison) window.history.replaceState(null, '', window.location.pathname)
+        if (cancelled) return
+        setSessionReady(true)
+        if (openComparison) setViewingId(openComparison)
       } catch (e) {
         if (!cancelled) setStatus(statusForLoadError(e))
       }
