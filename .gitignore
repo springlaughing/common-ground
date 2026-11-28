@@ -44,3 +44,8 @@ backend/StrykerOutput/
 # OS
 .DS_Store
 Thumbs.db
+
+# Spec Kit output for non-Claude agents (Codex, Copilot, …). This project uses the
+# Claude integration: skills live in .claude/skills/ and context in CLAUDE.md.
+.agents/
+AGENTS.md
