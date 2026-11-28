@@ -76,6 +76,25 @@ describe('ComparisonPage', () => {
     expect(screen.getByText('“You like rhythm.”')).toBeInTheDocument()
   })
 
+  it('uses German attribution and quotation marks in German', () => {
+    const oneSided: ComparisonDto = {
+      otherLabel: 'Sam',
+      groups: [{
+        id: 'g1', title: 'Gruppe',
+        insights: [{
+          dimensionId: 'd3', title: 'Nur bei Sam',
+          yourStrength: null, theirStrength: 4, yourText: null, theirText: 'Du magst Rhythmus.',
+          classification: 'difference',
+        }],
+      }],
+    }
+    renderWithLocale(<ComparisonPage comparison={oneSided} />, 'de')
+
+    expect(screen.getByText('● Aus dem Ergebnis von Sam')).toBeInTheDocument()
+    expect(screen.getByText('„Du magst Rhythmus.“')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Du: nicht stark ausgeprägt' })).toBeInTheDocument()
+  })
+
   it('gives each strength row an accessible name with the person and level', () => {
     renderWithLocale(<ComparisonPage comparison={REPORT} />)
 
