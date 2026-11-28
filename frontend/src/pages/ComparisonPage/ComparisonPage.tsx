@@ -37,7 +37,11 @@ function PersonRow({ label, strength, variant, children }: Readonly<PersonRowPro
             ))
         }
       </div>
-      {children && <div className={styles.personText}>{children}</div>}
+      {children && (
+        <div className={`${styles.personText} ${variant === 'you' ? styles.personTextYou : styles.personTextThem}`}>
+          {children}
+        </div>
+      )}
     </div>
   )
 }
@@ -45,10 +49,9 @@ function PersonRow({ label, strength, variant, children }: Readonly<PersonRowPro
 function InsightCard({ insight, otherLabel }: Readonly<{ insight: ComparisonInsightDto; otherLabel: string }>) {
   const m = useMessages()
   const bothScored = insight.yourStrength !== null && insight.theirStrength !== null
-  // When both scored the same dimension, the texts describe the same concept in different pronouns:
-  // show one below both rows and let the dot positions convey the intensity difference. When only
-  // one person scored, each person's text sits directly under their own row, so every name appears
-  // once.
+  // Where a text sits says whom it is about. One-sided dimension: each person's text sits under
+  // their own row, lined in their colour. Both scored: the texts describe the same concept, so one
+  // shared text sits in its own "Both of you" row and the dots convey the difference in strength.
   const sharedText = insight.yourText ?? insight.theirText
 
   return (
@@ -62,15 +65,21 @@ function InsightCard({ insight, otherLabel }: Readonly<{ insight: ComparisonInsi
           )}
         </PersonRow>
         <PersonRow label={otherLabel} strength={insight.theirStrength} variant="them">
-          {/* The snippet is written to its owner ("You …"); under their name and in quotation
-              marks it reads as theirs. */}
           {!bothScored && (insight.theirText
-            ? <blockquote className={styles.insightQuote}>{m.comparison.quote(insight.theirText)}</blockquote>
+            ? <p className={styles.insightText}>{insight.theirText}</p>
             : <p className={styles.insightTextAbsent}>{m.comparison.absentThem(otherLabel)}</p>
           )}
         </PersonRow>
+        {bothScored && sharedText && (
+          <div className={styles.personRow}>
+            <span className={`${styles.dotLabel} ${styles.dotLabelBoth}`}>{m.comparison.both}</span>
+            <span aria-hidden="true" />
+            <div className={`${styles.personText} ${styles.personTextBoth}`}>
+              <p className={styles.insightText}>{sharedText}</p>
+            </div>
+          </div>
+        )}
       </div>
-      {bothScored && sharedText && <p className={styles.insightText}>{sharedText}</p>}
     </article>
   )
 }

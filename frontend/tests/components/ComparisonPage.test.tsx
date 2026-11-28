@@ -64,7 +64,7 @@ describe('ComparisonPage', () => {
     return row
   }
 
-  it('puts each person’s text under their own row and quotes the other person’s', () => {
+  it('puts each person’s text under their own row', () => {
     const oneSided: ComparisonDto = {
       otherLabel: 'Sam',
       groups: [{
@@ -78,8 +78,8 @@ describe('ComparisonPage', () => {
     }
     renderWithLocale(<ComparisonPage comparison={oneSided} />)
 
-    // The snippet is written to its owner ("You …"): under their name and quoted, it reads as theirs.
-    expect(within(rowOf('Sam: 4 of 5')).getByText('“You like rhythm.”')).toBeInTheDocument()
+    // Position says whose text it is: the snippet sits inside the owner's row.
+    expect(within(rowOf('Sam: 4 of 5')).getByText('You like rhythm.')).toBeInTheDocument()
     expect(within(rowOf('You: didn’t show strongly')).getByText('This didn’t show strongly in your answers.'))
       .toBeInTheDocument()
   })
@@ -105,7 +105,7 @@ describe('ComparisonPage', () => {
       .toBeInTheDocument()
   })
 
-  it('uses German quotation marks and accessible names in German', () => {
+  it('renders rows and the shared label in German', () => {
     const oneSided: ComparisonDto = {
       otherLabel: 'Sam',
       groups: [{
@@ -119,16 +119,25 @@ describe('ComparisonPage', () => {
     }
     renderWithLocale(<ComparisonPage comparison={oneSided} />, 'de')
 
-    expect(within(rowOf('Sam: 4 von 5')).getByText('„Du magst Rhythmus.“')).toBeInTheDocument()
+    expect(within(rowOf('Sam: 4 von 5')).getByText('Du magst Rhythmus.')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Du: nicht stark ausgeprägt' })).toBeInTheDocument()
   })
 
-  it('shows one shared text below both rows when both people scored', () => {
+  it('labels the shared text "Ihr beide" in German', () => {
+    renderWithLocale(<ComparisonPage comparison={REPORT} />, 'de')
+
+    expect(within(screen.getAllByText('Ihr beide')[0].parentElement as HTMLElement).getByText('you on d1'))
+      .toBeInTheDocument()
+  })
+
+  it('shows one shared text in a "Both of you" row when both people scored', () => {
     renderWithLocale(<ComparisonPage comparison={REPORT} />)
 
     expect(screen.getByRole('img', { name: 'You: 5 of 5' })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Sam: 1 of 5' })).toBeInTheDocument()
-    expect(screen.getByText('you on d1')).toBeInTheDocument()
+    // The shared text sits in its own row, labelled as being about both people.
+    expect(within(screen.getAllByText('Both of you')[0].parentElement as HTMLElement).getByText('you on d1'))
+      .toBeInTheDocument()
     expect(screen.queryByText('them on d1')).not.toBeInTheDocument()
   })
 })
